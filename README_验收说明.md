@@ -4,15 +4,14 @@
 
 **架构变更**：已移除旧版“运行时纯代码生成场景”（CampusVRCoreBootstrap 中的 Build*/Make*），
 场景改为**真实预制件模块 + 真实素材**组装，可在编辑器直接精修。详见
-`Assets/CampusVR/GUIDE_人工精修说明.md`。
+`Assets/CampusVR/Docs/GUIDE_人工精修说明.md`。
 
 ## 场景
 
-- `Assets/Scenes/Hall.unity`：入口大厅（已重建）：模块化地面/墙体、全景球展示区（宿舍/教室/照片墙）、导游立绘与检查点导览、蓝色传送门。
-- `Assets/Scenes/Model_Dormitory.unity`：宿舍建模场景（已重建，规格同教室）。
-- `Assets/Scenes/Model_Classroom.unity`：教室建模场景（已重建）。
-- `Assets/Scenes/Dev_TourSample.unity`：模块+导游全链样板间（试跑用，不在 Build 清单）。
-- `Assets/Scenes/Dev_DormPreview.unity`：宿舍重建内容副本（可对照/删除，不在 Build 清单）。
+- `Assets/CampusVR/Scenes/Hall.unity`：入口大厅（已重建）：模块化地面/墙体、全景球展示区（宿舍/教室/照片墙）、导游立绘与检查点导览、蓝色传送门。
+- `Assets/CampusVR/Scenes/Model_Dormitory.unity`：宿舍建模场景（已重建，规格同教室）。
+- `Assets/CampusVR/Scenes/Model_Classroom.unity`：教室建模场景（已重建）。
+- `Assets/CampusVR/Scenes/Dev/Dev_TourSample.unity`：模块+导游全链样板间（试跑用，不在 Build 清单）。
 
 ## 验收操作（最新）
 
