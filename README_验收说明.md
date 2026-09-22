@@ -31,3 +31,21 @@ XR Interaction Simulator（含桌面兜底移动）。首次打开或资源变�
 
 - 控制台以 0 Error 为准。
 - 三张主场景均已重建为真实预制件场景；`Model_Dormitory` 的旧版“用户实验内容”已在确认授权后被覆盖。
+
+## 素材分发（重要）
+
+大体积二进制素材**不进 git**（`.gitignore` 里的 `*.jpg` / `*.fbx` / `*.ttf`），
+版本库里只保留它们的 `.meta`（GUID 不变，场景/预制体的引用照旧稳定）：
+
+| 素材 | 体积 | 说明 |
+|---|---|---|
+| `Assets/CampusVR/Art/Panoramas/*.jpg` | 261M | 36 张 7680×3840 全景（导入上限只有 1024/2048，源图属超规格） |
+| `Assets/CampusVR/Art/Models/*.fbx` | 107M | DormitoryModel / ClassroomModel |
+| `Assets/**/*.ttf` | 26M | 普惠体（SDF 的源字体）+ SimHei（无引用） |
+
+所以**克隆仓库拿不到这些素材本体**，必须随工程目录一并拷贝，或者向我索取归档包。
+`.git` 已由 429M 压到 8.7M，历史重写为 3 个提交；重写前的完整仓库保留在
+`~/cvr-git-before-rewrite/`，素材原件归档在 `~/campusvr-binaries-*.tar`。
+
+`Library/` 是本机缓存（原本 2.5G），已删除；**下次用编辑器打开本工程会自动重新导入**
+（两个 FBX + 37 张图 + 全部包，视机器约 10–30 分钟），届时 `Library/` 会重新长回来。
