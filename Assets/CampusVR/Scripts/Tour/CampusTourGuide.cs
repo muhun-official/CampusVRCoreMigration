@@ -1,13 +1,12 @@
 using UnityEngine;
 
 /// <summary>
-/// 校园导览导游立绘控制器。
-/// - 立绘(SpriteRenderer)默认朝向相机(Billboard)，可关。
-/// - expressions 预留多张动作差分立绘，SetExpression(0..n) 切换。
-/// - stations 是场景里的"导游站"空物体，导游自动在站间移动；也可用 GotoStation 指定。
-/// - 字幕用 TextMeshPro（字体资产 Assets/CampusVR/Fonts/AlibabaPuHuiTi SDF.asset，动态图集）。
-/// - 面板尺寸由 CampusPanelFitter 按文字自动计算。
-/// - voice / voiceLines 预留语音位（目前无语音素材，接上即可用）。
+/// 校园导览的"导游本体"：只管表现与移动，不含讲解内容。
+///
+/// - 讲解内容（台词/视频/走位/表情）全部交给引导流程（GuideFlow）驱动，
+///   本类只提供被调用的能力：Say / SetExpression / PlayClip / MoveTo / GotoStation。
+/// - stations 是导游可站的路点；流程的 MoveGuide 动作按数组下标或直接给 Transform 调用。
+/// - 立绘(Billboard)、字幕（TextMeshPro + 动态图集）、对话框尺寸（CampusPanelFitter）都在这里。
 /// </summary>
 public sealed class CampusTourGuide : MonoBehaviour
 {
@@ -25,14 +24,12 @@ public sealed class CampusTourGuide : MonoBehaviour
     [Tooltip("人物前方的字幕（TextMeshPro；字体资产：Fonts/AlibabaPuHuiTi SDF.asset）")]
     public TMPro.TMP_Text subtitle;
     [TextArea(1, 3)]
-    [Tooltip("开场默认台词")]
+    [Tooltip("开场默认台词（流程接管后会被第一句台词覆盖）")]
     public string defaultLine = "你好，欢迎来到校园导览！";
     [Tooltip("字幕每行最多字符数（0=不自动换行）")]
     public int wrapChars = 14;
-    [Tooltip("语音播放器（预留）")]
+    [Tooltip("语音播放器（引导流程的 PlayVoice 动作用它）")]
     public AudioSource voice;
-    [Tooltip("语音台词（预留，与 expressions/检查点对应）")]
-    public AudioClip[] voiceLines;
 
     [Header("对话框")]
     [Tooltip("无文字时自动隐藏字幕与对话框")]
@@ -40,19 +37,20 @@ public sealed class CampusTourGuide : MonoBehaviour
     [Tooltip("面板自适应组件（留空则在本物体或子物体上自动查找；尺寸由它按文字计算）")]
     public CampusPanelFitter panelFitter;
 
-    [Header("站位移动")]
-    [Tooltip("导游站（场景中的空物体）；留空则不移动")]
+    [Header("走位路点")]
+    [Tooltip("导游站（场景中的空物体）；流程的 MoveGuide 按数组下标取用")]
     public Transform[] stations;
-    [Tooltip("站间移动速度")]
+    [Tooltip("移动速度")]
     public float moveSpeed = 1.6f;
-    [Tooltip("true=自动依序拜访所有站后回到开头(演示)；false=只停在 GotoStation 指定的站")]
-    public bool autoVisit = true;
-    [Tooltip("到站停留秒数")]
-    public float dwellSeconds = 2.5f;
 
     private int stationIndex;
-    private float idleTimer;
     private Transform cam;
+    private Transform walkTarget;
+    private Vector3 walkPosition;
+    private bool hasWalkPosition;
+    private float walkSpeed;
+    private bool holdPosition;
+    private Vector3 moveDir;
 
     private void Awake()
     {
@@ -64,56 +62,84 @@ public sealed class CampusTourGuide : MonoBehaviour
 
     private void LateUpdate()
     {
-        if (billboard)
-        {
-            // 视角来源：优先用引导器提供的玩家视角（VR 头显相机），退化为 Camera.main。
-            Transform viewer = CampusVRCoreBootstrap.Viewer;
-            if (viewer == null)
-            {
-                if (cam == null && Camera.main != null) cam = Camera.main.transform;
-                viewer = cam;
-            }
-            if (viewer != null)
-            {
-                // TextMesh / Sprite 的正面朝 -Z：让自身 +Z 背对相机，子物体保持 identity 旋转即可正对相机。
-                Vector3 away = transform.position - viewer.position;
-                away.y = 0f;
-                if (away.sqrMagnitude > 0.0001f)
-                {
-                    Quaternion target = Quaternion.LookRotation(away.normalized, Vector3.up);
-                    transform.rotation = Quaternion.Slerp(transform.rotation, target, turnSpeed * Time.deltaTime);
-                }
-            }
-        }
         MoveBetweenStations();
+        if (billboard) UpdateFacing();
+    }
+
+    /// <summary>
+    /// 朝向：走路时朝行进方向（避免"倒着走"），站定时面向玩家。
+    /// 约定：TextMesh / Sprite 正面在 -Z，所以根物体 +Z 指向"面向"的反方向。
+    /// </summary>
+    private void UpdateFacing()
+    {
+        // 视角来源：优先用引导器提供的玩家视角（VR 头显相机），退化为 Camera.main。
+        Transform viewer = CampusVRCoreBootstrap.Viewer;
+        if (viewer == null)
+        {
+            if (cam == null && Camera.main != null) cam = Camera.main.transform;
+            viewer = cam;
+        }
+        if (viewer == null) return;
+
+        Vector3 desiredForward;
+        if (IsMoving && moveDir.sqrMagnitude > 0.0001f)
+            desiredForward = -moveDir;                                  // 面朝行进方向
+        else
+            desiredForward = transform.position - viewer.position;      // 站定面向玩家
+
+        desiredForward.y = 0f;
+        if (desiredForward.sqrMagnitude < 0.0001f) return;
+        Quaternion target = Quaternion.LookRotation(desiredForward.normalized, Vector3.up);
+        transform.rotation = Quaternion.Slerp(transform.rotation, target, turnSpeed * Time.deltaTime);
     }
 
     private void MoveBetweenStations()
     {
-        if (stations == null || stations.Length == 0) return;
-        int last = autoVisit ? stations.Length - 1 : stationIndex;
-        if (stationIndex > last) stationIndex = last;
-        Transform target = stations[stationIndex];
-        if (target == null) return;
-
-        float d = Vector3.Distance(transform.position, target.position);
-        if (d > 0.05f)
+        Vector3 destination;
+        if (!TryGetDestination(out destination))
         {
-            transform.position = Vector3.MoveTowards(transform.position, target.position, moveSpeed * Time.deltaTime);
-            idleTimer = 0f;
+            moveDir = Vector3.zero;
+            return;
         }
-        else
+
+        Vector3 delta = destination - transform.position;
+        delta.y = 0f;
+        float distance = delta.magnitude;
+        if (distance < 0.02f)
         {
-            idleTimer += Time.deltaTime;
-            if (idleTimer >= dwellSeconds)
+            moveDir = Vector3.zero;
+            return;
+        }
+
+        moveDir = delta / distance;
+        float speed = walkSpeed > 0f ? walkSpeed : moveSpeed;
+        transform.position += moveDir * Mathf.Min(speed * Time.deltaTime, distance);
+    }
+
+    /// <summary>当前移动目标：直接目标点 > 指定 Transform > 站位数组（被 StopMoving 按住时没有）。</summary>
+    private bool TryGetDestination(out Vector3 destination)
+    {
+        if (walkTarget != null)
+        {
+            destination = walkTarget.position;
+            return true;
+        }
+        if (hasWalkPosition)
+        {
+            destination = walkPosition;
+            return true;
+        }
+        if (!holdPosition && stations != null && stations.Length > 0)
+        {
+            Transform station = stations[Mathf.Clamp(stationIndex, 0, stations.Length - 1)];
+            if (station != null)
             {
-                idleTimer = 0f;
-                if (autoVisit)
-                {
-                    stationIndex = (stationIndex + 1) % stations.Length;
-                }
+                destination = station.position;
+                return true;
             }
         }
+        destination = transform.position;
+        return false;
     }
 
     /// <summary>显示一句导游词（自动按 wrapChars 换行；面板尺寸交给 CampusPanelFitter 自适应）。</summary>
@@ -160,18 +186,7 @@ public sealed class CampusTourGuide : MonoBehaviour
             portrait.sprite = expressions[index];
     }
 
-    /// <summary>播放语音（voiceLines 按下标，越界忽略）。</summary>
-    public void PlayVoice(int index)
-    {
-        if (voice == null || voiceLines == null) return;
-        if (index >= 0 && index < voiceLines.Length && voiceLines[index] != null)
-        {
-            voice.clip = voiceLines[index];
-            voice.Play();
-        }
-    }
-
-    /// <summary>直接播一段 AudioClip（检查点传入自己的 voiceLine）。</summary>
+    /// <summary>直接播一段 AudioClip（引导流程的 PlayVoice 动作调用）。</summary>
     public void PlayClip(AudioClip clip)
     {
         if (voice != null && clip != null)
@@ -185,16 +200,64 @@ public sealed class CampusTourGuide : MonoBehaviour
     public void GotoStation(int index)
     {
         if (stations == null || stations.Length == 0) return;
+        walkTarget = null;
+        hasWalkPosition = false;
+        holdPosition = false;
         stationIndex = Mathf.Clamp(index, 0, stations.Length - 1);
-        idleTimer = 0f;
     }
 
-    /// <summary>下一个站（演示推进用）。</summary>
-    public void NextStation()
+    /// <summary>引导流程用：直接走向一个 Transform（跟随玩家时也走这个）。</summary>
+    public void MoveTo(Transform target)
     {
-        if (stations == null || stations.Length == 0) return;
-        stationIndex = (stationIndex + 1) % stations.Length;
-        idleTimer = 0f;
+        walkTarget = target;
+        hasWalkPosition = false;
+        holdPosition = false;
+        walkSpeed = moveSpeed;
+    }
+
+    /// <summary>走向一个世界坐标点（导游跟随用）。</summary>
+    public void MoveTo(Vector3 position)
+    {
+        MoveTo(position, moveSpeed);
+    }
+
+    /// <summary>走向一个世界坐标点，并指定这一段的移动速度。</summary>
+    public void MoveTo(Vector3 position, float speed)
+    {
+        walkTarget = null;
+        walkPosition = position;
+        hasWalkPosition = true;
+        holdPosition = false;
+        walkSpeed = speed > 0f ? speed : moveSpeed;
+    }
+
+    /// <summary>停止走位并原地站好（不会自动走回站位）。</summary>
+    public void StopMoving()
+    {
+        walkTarget = null;
+        hasWalkPosition = false;
+        holdPosition = true;
+        walkSpeed = moveSpeed;
+    }
+
+    /// <summary>导游是否还在走向目标点（流程等走位完成用）。</summary>
+    public bool IsWalking
+    {
+        get
+        {
+            Vector3 destination;
+            return TryGetDestination(out destination) && Vector3.Distance(transform.position, destination) > 0.06f;
+        }
+    }
+
+    /// <summary>导游这一刻是否在移动（朝向用：移动时朝行进方向）。</summary>
+    public bool IsMoving
+    {
+        get
+        {
+            Vector3 destination;
+            return TryGetDestination(out destination) && (destination - transform.position).sqrMagnitude > 0.0004f;
+        }
     }
 
     private void OnDrawGizmosSelected()

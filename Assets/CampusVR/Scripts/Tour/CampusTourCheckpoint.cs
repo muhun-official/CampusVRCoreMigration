@@ -1,41 +1,35 @@
 using UnityEngine;
 
 /// <summary>
-/// 校园导览"检查点"：玩家靠近半径即触发导游词（自由触发，可重复触发）。
-/// - ring  / arrow 为可选子物体（地面圆环 + 浮动箭头），进入范围自动点亮/隐藏。
-/// - 触发内容可让导游 Say 台词、切差分表情、播语音；guide 为空时自动查找场景里的 CampusTourGuide。
-/// - 视角复用 CampusVRCoreBootstrap.Viewer（VR 头显或桌面相机）。
+/// 校园导览"检查点"：**只负责感知与外观，不含任何讲解内容**。
+///
+/// 职责边界（和引导流程的分工）：
+/// - 这里：判定玩家是否走进半径、点亮地面圆环/浮动箭头、广播 <see cref="Entered"/>。
+/// - 引导流程：GuideFlowDirector 监听 Entered，按 checkpointId 匹配事件，执行"说话/播视频/走位/设标记"。
+///
+/// 所以"靠近检查点说什么、切什么表情、让导游走哪"全部在
+/// Assets/CampusVR/GuideFlow/*.asset 里改，这里不要再加讲解字段。
 /// </summary>
 public sealed class CampusTourCheckpoint : MonoBehaviour
 {
-    [Header("触发")]
+    [Header("触发区")]
     [Tooltip("玩家进入该半径(米)触发一次")]
     public float radius = 3f;
     [Tooltip("离开 半径*resetScale 后才允许再次触发")]
     public float resetScale = 1.6f;
-
-    [Header("导游词")]
-    [TextArea(1, 4)]
-    [Tooltip("本检查点的导游讲解词")]
-    public string line = "这里有一处校园景观。";
-    [Tooltip("预留：本段讲解语音（可选）")]
-    public AudioClip voiceLine;
-    [Tooltip("想让导游切换的差分立绘下标(-1=不切换)")]
-    public int expressionIndex = -1;
-    [Tooltip("触发时让导游走到第几个站位(-1=不驱动；索引对应导游 stations 数组)")]
-    public int advanceGuideStation = -1;
-    [Tooltip("场景里的导游（留空自动查找第一个）")]
-    public CampusTourGuide guide;
+    [Tooltip("检查点 id：引导流程里的事件用同一个 id 关联（如 welcome / dorm / class / gallery）")]
+    public string checkpointId;
 
     [Header("高亮外观(可选子物体)")]
     [Tooltip("地面发光圆环，进入范围点亮")]
     public Transform ring;
     [Tooltip("浮动箭头，进入范围显示并上下浮动")]
     public Transform arrow;
-    [Tooltip("箭头悬浮高度(相对检查点)")]
-    public float arrowHeight = 2.2f;
     public float bobSpeed = 1.6f;
     public float bobAmp = 0.12f;
+
+    /// <summary>玩家进入检查点时广播（引导流程导演订阅）。</summary>
+    public static event System.Action<CampusTourCheckpoint> Entered;
 
     private bool played;
     private float baseArrowY;
@@ -43,7 +37,6 @@ public sealed class CampusTourCheckpoint : MonoBehaviour
     private void Awake()
     {
         if (arrow != null) baseArrowY = arrow.localPosition.y;
-        if (guide == null) guide = Object.FindObjectOfType<CampusTourGuide>();
     }
 
     private void Update()
@@ -68,7 +61,7 @@ public sealed class CampusTourCheckpoint : MonoBehaviour
         if (d <= radius && !played)
         {
             played = true;
-            Trigger();
+            if (Entered != null) Entered(this);
         }
         else if (d > radius * resetScale && played)
         {
@@ -76,17 +69,19 @@ public sealed class CampusTourCheckpoint : MonoBehaviour
         }
     }
 
-    private void Trigger()
-    {
-        if (guide == null) return;
-        if (!string.IsNullOrEmpty(line)) guide.Say(line);
-        if (expressionIndex >= 0) guide.SetExpression(expressionIndex);
-        if (voiceLine != null) guide.PlayClip(voiceLine);
-        if (advanceGuideStation >= 0) guide.GotoStation(advanceGuideStation);
-    }
-
     /// <summary>检查点是否处于"可再次触发"状态（供调试/UI）。</summary>
     public bool CanRetrigger { get { return !played; } }
+
+    /// <summary>玩家此刻是否已经在触发半径内（流程开始时补触发用）。</summary>
+    public bool IsPlayerInside
+    {
+        get
+        {
+            Transform viewer = CampusVRCoreBootstrap.Viewer;
+            if (viewer == null) return false;
+            return Vector3.Distance(viewer.position, transform.position) <= radius;
+        }
+    }
 
     private void OnDrawGizmosSelected()
     {

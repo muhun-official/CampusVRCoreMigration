@@ -1,9 +1,7 @@
-using System.Linq;
+using TMPro;
 using Unity.XR.CoreUtils;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.InputSystem.Controls;
-using UnityEngine.InputSystem.XR;
 using UnityEngine.SceneManagement;
 
 /// <summary>
@@ -36,37 +34,29 @@ public static class CampusVRCoreBootstrap
 
     private static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
+        CampusSceneRouter.ResetAfterLoad();
         EnsureRigAndSimulator();
-        ApplyCjkTextFonts(scene);
+        ApplyCjkFontFallback(scene);
     }
 
-    private static Font osCjkFont;
-
     /// <summary>
-    /// 中文字幕保险：部分平台对内置字体/自定义字体没有 CJK 字形回退，会出现 ? 或空字。
-    /// 这里把场景内所有传统 TextMesh 统一指向一个本机常见中文字体族的动态字体
-    /// （SimHei → 微软雅黑 → 等线 → 黑体），保证中文/英文都正常显示。
-    /// 字体资产仍以 Assets/CampusVR/Fonts/simhei.ttf 提供编辑器内预览与打包兜底。
+    /// 中文字幕保险（PICO/Android 真机必需）：
+    /// 独立机上没有任何可用的系统中文字体族，<c>Font.CreateDynamicFontFromOSFont</c> 在 Android 上
+    /// 拿不到字形（旧实现在这里会整体失效）。所以兜底必须来自"随包字体资产"——
+    /// 即 TMP 默认字体 <c>Assets/CampusVR/Fonts/AlibabaPuHuiTi SDF</c>（动态图集 + 多图集，含 CJK）。
+    /// 这里只给"没有显式指定字体"的 TMP 文本补上默认字体，绝不覆盖美术指定的字体。
+    /// 注：本项目已无 legacy TextMesh 组件（全项目 0 个），故不再处理 TextMesh。
     /// </summary>
-    private static void ApplyCjkTextFonts(Scene scene)
+    private static void ApplyCjkFontFallback(Scene scene)
     {
-        if (osCjkFont == null)
-        {
-            string[] candidates = { "SimHei", "Microsoft YaHei", "DengXian", "黑体" };
-            foreach (string name in candidates)
-            {
-                Font f = Font.CreateDynamicFontFromOSFont(name, 16);
-                if (f != null) { osCjkFont = f; break; }
-            }
-        }
-        if (osCjkFont == null) return;
+        TMP_FontAsset defaultFont = TMP_Settings.defaultFontAsset;
+        if (defaultFont == null) return;
 
         foreach (GameObject root in scene.GetRootGameObjects())
         {
-            foreach (TextMesh tm in root.GetComponentsInChildren<TextMesh>(true))
+            foreach (TMP_Text label in root.GetComponentsInChildren<TMP_Text>(true))
             {
-                // 只给“没设字体”的文本兜底，绝不覆盖美术指定的项目字体（如普惠体）。
-                if (tm != null && tm.font == null) tm.font = osCjkFont;
+                if (label != null && label.font == null) label.font = defaultFont;
             }
         }
     }
@@ -84,6 +74,38 @@ public static class CampusVRCoreBootstrap
     {
         pendingSpawn = hallReturnSpawn;
         SceneManager.LoadScene(HallScene, LoadSceneMode.Single);
+    }
+
+    /// <summary>
+    /// 直接切到某个场景并落在指定出生点（地图选楼用）。
+    /// 与 <see cref="EnterModel"/> 的区别：这里不"记住回大厅落点"，目标场景说什么就是什么，
+    /// 所以既能用来进大厅（落在地图台前），也能用来进任意展区（落在它自己的 PlayerSpawn）。
+    /// </summary>
+    public static void EnterSceneAt(string sceneName, string spawn)
+    {
+        if (string.IsNullOrEmpty(sceneName))
+        {
+            Debug.LogWarning("[CampusVR] EnterSceneAt 缺少场景名。");
+            return;
+        }
+        pendingSpawn = string.IsNullOrEmpty(spawn) ? DefaultSpawn : spawn;
+        SceneManager.LoadScene(sceneName, LoadSceneMode.Single);
+    }
+
+    /// <summary>
+    /// 是否允许装载 XR Interaction Simulator。
+    /// 仅编辑器与桌面播放器（Windows/macOS/Linux）需要它来做无设备演示与无头验收；
+    /// Android/PICO 等真机平台一律不装载，避免模拟设备与真实追踪冲突。
+    /// </summary>
+    private static bool ShouldLoadSimulator()
+    {
+#if UNITY_EDITOR
+        return true;
+#else
+        return Application.platform == RuntimePlatform.WindowsPlayer
+            || Application.platform == RuntimePlatform.OSXPlayer
+            || Application.platform == RuntimePlatform.LinuxPlayer;
+#endif
     }
 
     private static void EnsureRigAndSimulator()
@@ -111,10 +133,36 @@ public static class CampusVRCoreBootstrap
         pendingSpawn = DefaultSpawn;
 
         viewer = origin.Camera != null ? origin.Camera.transform : Camera.main?.transform;
-        if (origin.GetComponent<CampusDesktopFallback>() == null)
+
+        // 桌面 WASD 兜底只在编辑器/桌面播放器装。PICO 是 Android 真机：装上去纯属死重量
+        //（设备上 Keyboard.current 恒为 null，Update 会立刻 return），而且不该出现在发布包里。
+        if (ShouldLoadSimulator() && origin.GetComponent<CampusDesktopFallback>() == null)
             origin.gameObject.AddComponent<CampusDesktopFallback>();
 
-        if (Object.FindObjectOfType<XRInteractionSimulatorMarker>() == null)
+        // 移动全部交给官方 XRI：摇杆前推 = 手柄射线传送（TeleportationArea），左右 = SnapTurnProvider。
+        // CampusLocomotion 只做“关掉抢输入的 provider + 配 30° + 全景/MR 锁移动 + 传送区兜底”。
+        if (origin.GetComponent<CampusLocomotion>() == null)
+            origin.gameObject.AddComponent<CampusLocomotion>();
+
+        // 真机排障：摇杆/传送状态一变就写一条 logcat（`adb logcat -s Unity`）。
+        // 只在编辑器/开发包里打开——正式演示包不刷日志、也不画 F1 面板。
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        CampusInput.LogDiagnostics = true;
+#endif
+#if UNITY_EDITOR
+        CampusInput.ShowDebugHud = true;
+#endif
+
+        // 视频屏自愈守卫：真机上 presenter 的屏幕材质与 screenMaterial 会不一致、贴图为空，
+        // 表现就是"视频在解码但屏幕全黑"。见 CampusVideoScreenGuard 注释。
+        if (origin.GetComponent<CampusVideoScreenGuard>() == null)
+            origin.gameObject.AddComponent<CampusVideoScreenGuard>();
+
+        // XR Interaction Simulator 只是"没有 VR 设备时"的编辑器/桌面调试工具。
+        // PICO 是 Android 真机：若在此实例化，模拟出来的 HMD 与手柄会和真实 PICO 的
+        // 头部/手柄追踪抢占同一套 XR 输入，导致设备上追踪异常，因此必须排除。
+        // 这与工程自身的 XRDeviceSimulatorSettings（AutomaticallyInstantiateInEditorOnly = 1）保持一致。
+        if (ShouldLoadSimulator() && Object.FindObjectOfType<XRInteractionSimulatorMarker>() == null)
         {
             GameObject simulatorPrefab = Resources.Load<GameObject>(SimulatorResource);
             if (simulatorPrefab != null)
@@ -135,12 +183,17 @@ public static class CampusVRCoreBootstrap
 public sealed class XRInteractionSimulatorMarker : MonoBehaviour { }
 
 /// <summary>
-/// 桌面/编辑器兜底移动：WASD 平移、Q/E(或 PageUp/Down) 升降、按住鼠标右键转向。
-/// 演示与无头验收时无需 VR 设备即可走动查看。
+/// 桌面/编辑器兜底：**只负责"看"**——按住鼠标右键拖动 = 转头；
+/// PageUp/PageDown = 临时升降（够不够得着高处的面板）。
+///
+/// 位移/传送不再由这里负责：
+/// - 编辑器 Play 时自动装载的 XR Interaction Simulator 用 `WASD` + `Q/E` 移动虚拟身体；
+/// - 真机/没有模拟器时用摇杆前推传送（官方 XRI 传送，见 <see cref="CampusLocomotion"/>）。
+/// 早先这里也用 WASD 平移，会和模拟器的 WASD 同时生效（走两倍速度），所以去掉了。
 /// </summary>
 public sealed class CampusDesktopFallback : MonoBehaviour
 {
-    private const float MoveSpeed = 5f;
+    private const float MoveSpeed = 3f;
     private const float LookSpeed = 0.12f;
 
     private XROrigin origin;
@@ -158,19 +211,9 @@ public sealed class CampusDesktopFallback : MonoBehaviour
         if (Keyboard.current == null || origin == null)
             return;
 
-        Vector2 input = new Vector2(
-            (Keyboard.current.dKey.isPressed ? 1f : 0f) - (Keyboard.current.aKey.isPressed ? 1f : 0f),
-            (Keyboard.current.wKey.isPressed ? 1f : 0f) - (Keyboard.current.sKey.isPressed ? 1f : 0f));
-        if (input.sqrMagnitude > 0f)
-        {
-            Vector3 forward = Vector3.ProjectOnPlane(head.forward, Vector3.up).normalized;
-            Vector3 right = Vector3.ProjectOnPlane(head.right, Vector3.up).normalized;
-            Vector3 displacement = (forward * input.y + right * input.x).normalized * (MoveSpeed * Time.deltaTime);
-            origin.MoveCameraToWorldLocation(head.position + displacement);
-        }
-
-        float vertical = ((Keyboard.current.eKey.isPressed || Keyboard.current.pageUpKey.isPressed) ? 1f : 0f) -
-                         ((Keyboard.current.qKey.isPressed || Keyboard.current.pageDownKey.isPressed) ? 1f : 0f);
+        // 只保留"临时升降"，方便够到高处的面板
+        float vertical = (Keyboard.current.pageUpKey.isPressed ? 1f : 0f) -
+                         (Keyboard.current.pageDownKey.isPressed ? 1f : 0f);
         if (!Mathf.Approximately(vertical, 0f))
             origin.MoveCameraToWorldLocation(head.position + Vector3.up * (vertical * MoveSpeed * Time.deltaTime));
 
@@ -184,18 +227,3 @@ public sealed class CampusDesktopFallback : MonoBehaviour
     }
 }
 
-/// <summary>统一的操作输入：主键(进入/确认)、次键(返回)、N 键(下一张/切换)。VR 下取右手控制器。</summary>
-public static class CampusInput
-{
-    public static bool PrimaryPressed() => (Keyboard.current != null && Keyboard.current.mKey.wasPressedThisFrame) || RightButtonPressed("primaryButton");
-    public static bool NextPressed() => (Keyboard.current != null && Keyboard.current.nKey.wasPressedThisFrame) || RightButtonPressed("primaryButton");
-    public static bool ReturnPressed() => (Keyboard.current != null && Keyboard.current.rKey.wasPressedThisFrame) || RightButtonPressed("secondaryButton");
-
-    private static bool RightButtonPressed(string controlName)
-    {
-        return InputSystem.devices.OfType<XRController>()
-            .Any(controller => controller.usages.Contains(CommonUsages.RightHand) &&
-                controller.TryGetChildControl<ButtonControl>(controlName) != null &&
-                controller.TryGetChildControl<ButtonControl>(controlName).wasPressedThisFrame);
-    }
-}

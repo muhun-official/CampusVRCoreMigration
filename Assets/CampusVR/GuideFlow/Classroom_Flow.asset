@@ -1,0 +1,227 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 95f7ad123e37d1b46913da10f184b966, type: 3}
+  m_Name: Classroom_Flow
+  m_EditorClassIdentifier: 
+  flowId: classroom
+  note: "\u6559\u5BA4\u5F15\u5BFC\uFF1A\u4E09\u4E2A\u68C0\u67E5\u70B9\u8BB2\u89E3\uFF08\u53EF\u91CD\u590D\uFF09+
+    \u64AD\u653E\u89C6\u9891\u5E93 classroom\uFF080.mp4\uFF0C\u4E3B\u6559\u5B66\u697C/\u6559\u5BA4\uFF09\u3002"
+  autoStart: 1
+  startDelay: 1.5
+  library: {fileID: 11400000, guid: 17d891dea17d25b4e8b91fa51939dbdf, type: 2}
+  events:
+  - title: "\u6559\u5BA4\u68C0\u67E5\u70B9 1\uFF08\u5165\u53E3\uFF09"
+    enabled: 1
+    once: 0
+    trigger: 1
+    checkpointId: class_1
+    portalScene: 
+    delay: 2
+    flag: 
+    onlyIfFlag: 
+    skipIfFlag: 
+    actions:
+    - type: 0
+      text: "\u6B22\u8FCE\u6765\u5230\u6559\u5BA4\u5EFA\u6A21\u5C55\u533A\u3002\u8FD9\u91CC\u5C55\u793A\u4E86\u8BB2\u53F0\u3001\u8BFE\u684C\u6905\u4E0E\u9ED1\u677F\u7684\u5178\u578B\u5E03\u5C40\u3002"
+      holdSeconds: 3.5
+      voice: {fileID: 0}
+      videoId: 
+      loopVideo: 0
+      waitForVideo: 1
+      stationIndex: 0
+      targetTransform: {fileID: 0}
+      waitForMove: 0
+      targetObject: {fileID: 0}
+      flagName: 
+      flagValue: 1
+      waitSeconds: 1
+      expressionIndex: 0
+  - title: "\u6559\u5BA4\u68C0\u67E5\u70B9 2\uFF08\u91C7\u5149\uFF09"
+    enabled: 1
+    once: 0
+    trigger: 1
+    checkpointId: class_2
+    portalScene: 
+    delay: 2
+    flag: 
+    onlyIfFlag: 
+    skipIfFlag: 
+    actions:
+    - type: 0
+      text: "\u6CE8\u610F\u6559\u5BA4\u7684\u6574\u4F53\u671D\u5411\u4E0E\u91C7\u5149\u8BBE\u8BA1\u3002"
+      holdSeconds: 3
+      voice: {fileID: 0}
+      videoId: 
+      loopVideo: 0
+      waitForVideo: 1
+      stationIndex: 0
+      targetTransform: {fileID: 0}
+      waitForMove: 0
+      targetObject: {fileID: 0}
+      flagName: 
+      flagValue: 1
+      waitSeconds: 1
+      expressionIndex: 0
+  - title: "\u6559\u5BA4\u68C0\u67E5\u70B9 3\uFF08\u51FA\u53E3\uFF09"
+    enabled: 1
+    once: 0
+    trigger: 1
+    checkpointId: class_3
+    portalScene: 
+    delay: 2
+    flag: 
+    onlyIfFlag: 
+    skipIfFlag: 
+    actions:
+    - type: 0
+      text: "\u53C2\u89C2\u5B8C\u6BD5\uFF0C\u8E0F\u4E0A\u5317\u4FA7\u4F20\u9001\u95E8\u6216\u6309
+        B \u952E\u8FD4\u56DE\u5927\u5385\u3002"
+      holdSeconds: 4
+      voice: {fileID: 0}
+      videoId: 
+      loopVideo: 0
+      waitForVideo: 1
+      stationIndex: 0
+      targetTransform: {fileID: 0}
+      waitForMove: 0
+      targetObject: {fileID: 0}
+      flagName: 
+      flagValue: 1
+      waitSeconds: 1
+      expressionIndex: 0
+  - title: "\u6559\u5BA4\u89C6\u9891\u8BB2\u89E3"
+    enabled: 1
+    once: 1
+    trigger: 2
+    checkpointId: 
+    portalScene: 
+    delay: 3.5
+    flag: 
+    onlyIfFlag: 
+    skipIfFlag: 
+    actions:
+    - type: 0
+      text: "\u6211\u5148\u653E\u4E00\u6BB5\u4ECB\u7ECD\uFF0C\u4F60\u8DDF\u7740\u770B\u5C31\u884C\u3002"
+      holdSeconds: 1.5
+      voice: {fileID: 0}
+      videoId: 
+      loopVideo: 0
+      waitForVideo: 1
+      stationIndex: 0
+      targetTransform: {fileID: 0}
+      waitForMove: 0
+      targetObject: {fileID: 0}
+      flagName: 
+      flagValue: 1
+      waitSeconds: 1
+      expressionIndex: 0
+    - type: 1
+      text: 
+      holdSeconds: 2.5
+      voice: {fileID: 0}
+      videoId: classroom
+      loopVideo: 0
+      waitForVideo: 1
+      stationIndex: 0
+      targetTransform: {fileID: 0}
+      waitForMove: 0
+      targetObject: {fileID: 0}
+      flagName: 
+      flagValue: 1
+      waitSeconds: 1
+      expressionIndex: 0
+    - type: 0
+      text: "\u89C6\u9891\u770B\u5B8C\u4E86\u3002\u4F60\u53EF\u4EE5\u8D70\u8FD1\u770B\u770B\u8BFE\u684C\u3001\u8BB2\u53F0\u548C\u9ED1\u677F\u3002"
+      holdSeconds: 3.5
+      voice: {fileID: 0}
+      videoId: 
+      loopVideo: 0
+      waitForVideo: 1
+      stationIndex: 0
+      targetTransform: {fileID: 0}
+      waitForMove: 0
+      targetObject: {fileID: 0}
+      flagName: 
+      flagValue: 1
+      waitSeconds: 1
+      expressionIndex: 0
+    - type: 6
+      text: 
+      holdSeconds: 2.5
+      voice: {fileID: 0}
+      videoId: 
+      loopVideo: 0
+      waitForVideo: 1
+      stationIndex: 0
+      targetTransform: {fileID: 0}
+      waitForMove: 0
+      targetObject: {fileID: 0}
+      flagName: visit.classroom
+      flagValue: 1
+      waitSeconds: 1
+      expressionIndex: 0
+    - type: 12
+      text: 
+      holdSeconds: 2.5
+      voice: {fileID: 0}
+      videoId: 
+      loopVideo: 0
+      waitForVideo: 1
+      stationIndex: 0
+      targetTransform: {fileID: 0}
+      waitForMove: 0
+      targetObject: {fileID: 0}
+      flagName: 
+      flagValue: 1
+      waitSeconds: 1
+      expressionIndex: 0
+  - title: "\u63D0\u524D\u8FD4\u56DE\u4E5F\u8BB0\u4E00\u6B21"
+    enabled: 1
+    once: 1
+    trigger: 4
+    checkpointId: 
+    portalScene: Hall
+    delay: 2
+    flag: 
+    onlyIfFlag: 
+    skipIfFlag: 
+    actions:
+    - type: 6
+      text: 
+      holdSeconds: 2.5
+      voice: {fileID: 0}
+      videoId: 
+      loopVideo: 0
+      waitForVideo: 1
+      stationIndex: 0
+      targetTransform: {fileID: 0}
+      waitForMove: 0
+      targetObject: {fileID: 0}
+      flagName: visit.classroom
+      flagValue: 1
+      waitSeconds: 1
+      expressionIndex: 0
+    - type: 12
+      text: 
+      holdSeconds: 2.5
+      voice: {fileID: 0}
+      videoId: 
+      loopVideo: 0
+      waitForVideo: 1
+      stationIndex: 0
+      targetTransform: {fileID: 0}
+      waitForMove: 0
+      targetObject: {fileID: 0}
+      flagName: 
+      flagValue: 1
+      waitSeconds: 1
+      expressionIndex: 0

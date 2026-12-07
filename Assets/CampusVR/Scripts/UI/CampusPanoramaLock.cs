@@ -2,12 +2,12 @@ using Unity.XR.CoreUtils;
 using UnityEngine;
 
 /// <summary>
-/// 全景照片观看锁定：玩家在全景球范围内按主键（M / 右手主键）后，
+/// 全景照片观看锁定：玩家在全景球范围内按主键（A 键 / 键盘 M）后，
 /// 把玩家视角锁到球心（<see cref="centerPoint"/>，默认本物体位置），
 /// 从而获得完整的 360° 全景观看体验。
 /// - 锁定期间仍可用头部/手柄左右自由环视，但位置被钉在球心；
-/// - 按 R / 右手次键 退出锁定并回到原来的站位（再次按主键也会退出）。
-/// 与 <see cref="CampusGalleryViewer"/> 配合：球内按 N 切换照片。
+/// - 按 B 键（/ 键盘 R）退出锁定并回到原来的站位（再次按主键也会退出）。
+/// 与 <see cref="CampusGalleryViewer"/> 配合：球内扣扳机切换照片。
 /// </summary>
 public sealed class CampusPanoramaLock : MonoBehaviour
 {
@@ -21,7 +21,7 @@ public sealed class CampusPanoramaLock : MonoBehaviour
     [Tooltip("锁定期间是否显示提示（若指定了 guide，会把提示交给导游字幕）")]
     public CampusTourGuide guide;
     [Tooltip("锁定成功时的提示文案")]
-    public string lockHint = "全景观看模式：按 N 切换照片，按 R 退出。";
+    public string lockHint = "全景观看模式：扣扳机切换照片，按 B 键退出。";
 
     private XROrigin origin;
     private bool locked;

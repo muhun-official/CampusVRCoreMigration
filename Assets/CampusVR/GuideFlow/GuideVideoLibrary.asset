@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 11965b8f3c3f83446bd274ebf1c3261a, type: 3}
+  m_Name: GuideVideoLibrary
+  m_EditorClassIdentifier: 
+  entries:
+  - id: classroom
+    title: "\u4E3B\u6559\u5B66\u697C \xB7 \u6559\u5BA4"
+    clip: {fileID: 32900000, guid: a4e0749ab62cd1346b9b7d08d32b8959, type: 3}
+    note: "\u4ECB\u7ECD\u4E3B\u6559\u5B66\u697C\u4E0E\u6559\u5BA4\uFF0C\u76EE\u524D\u7ED9
+      Model_Classroom \u7528\u3002"
+    reservedForLater: 0
+  - id: canteen
+    title: "\u98DF\u5802"
+    clip: {fileID: 32900000, guid: b98cbc689f7d14b4fad11d5c005329d2, type: 3}
+    note: "\u9884\u7559\uFF1A\u8F6F\u4EF6\u91CC\u8FD8\u6CA1\u6709\u98DF\u5802\u573A\u666F\uFF0C\u5148\u4E0D\u542F\u7528\u3002"
+    reservedForLater: 1
+  - id: computer_room
+    title: "\u8BA1\u7B97\u673A\u673A\u623F"
+    clip: {fileID: 32900000, guid: 80e2a9ff9d3330f4383d8212c237ac5a, type: 3}
+    note: "\u9884\u7559\uFF1A\u8F6F\u4EF6\u91CC\u8FD8\u6CA1\u6709\u673A\u623F\u573A\u666F\uFF0C\u5148\u4E0D\u542F\u7528\u3002"
+    reservedForLater: 1
+  - id: basketball_court
+    title: "\u7BEE\u7403\u573A"
+    clip: {fileID: 32900000, guid: da665f42f92797947ad771c2c4329290, type: 3}
+    note: "\u9884\u7559\uFF1A\u8F6F\u4EF6\u91CC\u8FD8\u6CA1\u6709\u7BEE\u7403\u573A\u573A\u666F\uFF0C\u5148\u4E0D\u542F\u7528\u3002"
+    reservedForLater: 1
+  - id: badminton_court
+    title: "\u5BA4\u5185\u7FBD\u6BDB\u7403\u573A"
+    clip: {fileID: 32900000, guid: 9a492efbf23544042a39f28a6bbf274e, type: 3}
+    note: "\u9884\u7559\uFF1A\u8F6F\u4EF6\u91CC\u8FD8\u6CA1\u6709\u7FBD\u6BDB\u7403\u573A\u573A\u666F\uFF0C\u5148\u4E0D\u542F\u7528\u3002"
+    reservedForLater: 1

@@ -1,0 +1,155 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e8a826defaef0fc45a4f19f99fabfb11, type: 3}
+  m_Name: CampusMapCatalog
+  m_EditorClassIdentifier: 
+  entries:
+  - nodeName: A_ABCD
+    displayName: "\u6559\u5B66\u697C A/B/C/D"
+    sceneName: 
+    returnSpawn: MapReturn
+    note: 
+    accent: {r: 0.3, g: 0.85, b: 0.65, a: 1}
+    photos: []
+  - nodeName: A_dahuo
+    displayName: "\u5927\u5B66\u751F\u6D3B\u52A8\u4E2D\u5FC3"
+    sceneName: 
+    returnSpawn: MapReturn
+    note: 
+    accent: {r: 0.3, g: 0.85, b: 0.65, a: 1}
+    photos: []
+  - nodeName: A_E
+    displayName: "E \u6559"
+    sceneName: 
+    returnSpawn: MapReturn
+    note: 
+    accent: {r: 0.3, g: 0.85, b: 0.65, a: 1}
+    photos: []
+  - nodeName: A_jiaoshisushe
+    displayName: "\u6559\u5E08\u5BBF\u820D"
+    sceneName: 
+    returnSpawn: MapReturn
+    note: 
+    accent: {r: 0.3, g: 0.85, b: 0.65, a: 1}
+    photos: []
+  - nodeName: A_kuaidi
+    displayName: "\u5FEB\u9012\u4E2D\u5FC3"
+    sceneName: 
+    returnSpawn: MapReturn
+    note: 
+    accent: {r: 0.3, g: 0.85, b: 0.65, a: 1}
+    photos: []
+  - nodeName: A_library
+    displayName: "\u56FE\u4E66\u9986"
+    sceneName: 
+    returnSpawn: MapReturn
+    note: 
+    accent: {r: 0.3, g: 0.85, b: 0.65, a: 1}
+    photos: []
+  - nodeName: A_shitang1
+    displayName: "\u4E00\u98DF\u5802"
+    sceneName: 
+    returnSpawn: MapReturn
+    note: 
+    accent: {r: 0.3, g: 0.85, b: 0.65, a: 1}
+    photos: []
+  - nodeName: A_shitang2
+    displayName: "\u4E8C\u98DF\u5802"
+    sceneName: 
+    returnSpawn: MapReturn
+    note: 
+    accent: {r: 0.3, g: 0.85, b: 0.65, a: 1}
+    photos: []
+  - nodeName: A_shiyan1
+    displayName: "\u5B9E\u9A8C\u4E00\u697C"
+    sceneName: 
+    returnSpawn: MapReturn
+    note: 
+    accent: {r: 0.3, g: 0.85, b: 0.65, a: 1}
+    photos: []
+  - nodeName: A_shiyan678
+    displayName: "\u5B9E\u9A8C\u697C 6-8"
+    sceneName: 
+    returnSpawn: MapReturn
+    note: 
+    accent: {r: 0.3, g: 0.85, b: 0.65, a: 1}
+    photos: []
+  - nodeName: A_shiyan2345
+    displayName: "\u5B9E\u9A8C\u697C 2-5"
+    sceneName: 
+    returnSpawn: MapReturn
+    note: 
+    accent: {r: 0.3, g: 0.85, b: 0.65, a: 1}
+    photos: []
+  - nodeName: A_tiyuchang
+    displayName: "\u4F53\u80B2\u573A"
+    sceneName: 
+    returnSpawn: MapReturn
+    note: 
+    accent: {r: 0.3, g: 0.85, b: 0.65, a: 1}
+    photos: []
+  - nodeName: A_tiyuguan
+    displayName: "\u4F53\u80B2\u9986"
+    sceneName: 
+    returnSpawn: MapReturn
+    note: 
+    accent: {r: 0.3, g: 0.85, b: 0.65, a: 1}
+    photos: []
+  - nodeName: A_weihe1
+    displayName: "\u56F4\u5408\u697C 1"
+    sceneName: 
+    returnSpawn: MapReturn
+    note: 
+    accent: {r: 0.3, g: 0.85, b: 0.65, a: 1}
+    photos: []
+  - nodeName: A_weihe2
+    displayName: "\u56F4\u5408\u697C 2"
+    sceneName: 
+    returnSpawn: MapReturn
+    note: 
+    accent: {r: 0.3, g: 0.85, b: 0.65, a: 1}
+    photos: []
+  - nodeName: A_weihe3
+    displayName: "\u56F4\u5408\u697C 3"
+    sceneName: 
+    returnSpawn: MapReturn
+    note: 
+    accent: {r: 0.3, g: 0.85, b: 0.65, a: 1}
+    photos: []
+  - nodeName: A_weihe4
+    displayName: "\u56F4\u5408\u697C 4"
+    sceneName: 
+    returnSpawn: MapReturn
+    note: 
+    accent: {r: 0.3, g: 0.85, b: 0.65, a: 1}
+    photos: []
+  - nodeName: A_weihe5
+    displayName: "\u56F4\u5408\u697C 5"
+    sceneName: 
+    returnSpawn: MapReturn
+    note: 
+    accent: {r: 0.3, g: 0.85, b: 0.65, a: 1}
+    photos: []
+  - nodeName: A_weihe6
+    displayName: "\u56F4\u5408\u697C 6"
+    sceneName: 
+    returnSpawn: MapReturn
+    note: 
+    accent: {r: 0.3, g: 0.85, b: 0.65, a: 1}
+    photos: []
+  - nodeName: gongneng
+    displayName: "\u529F\u80FD\u697C"
+    sceneName: 
+    returnSpawn: MapReturn
+    note: 
+    accent: {r: 0.3, g: 0.85, b: 0.65, a: 1}
+    photos: []

@@ -1,0 +1,67 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2c9251f255c86fb45b861ab13733bbc0, type: 3}
+  m_Name: CampusPanoLibrary
+  m_EditorClassIdentifier: 
+  entries:
+  - displayName: "\u6559\u5B66\u697CC"
+    photo: {fileID: 2800000, guid: 3e2a52642cf456f4bae0ac9fdb45dd96, type: 3}
+  - displayName: "\u5B9E\u9A8C\u5BA4"
+    photo: {fileID: 2800000, guid: 3f42ad69642fc6947aad0d8021243c75, type: 3}
+  - displayName: "\u56FE\u4E66\u99861\u697C"
+    photo: {fileID: 2800000, guid: 889e98b85ae9a074ba9380d760a1fd69, type: 3}
+  - displayName: "\u56FE\u4E66\u9986\u5185\u90E8"
+    photo: {fileID: 2800000, guid: efaefcaee3200fc429718603a439e39d, type: 3}
+  - displayName: "\u56FE\u4E66\u9986\u5185\u90E82"
+    photo: {fileID: 2800000, guid: e22426fde8b822a46b4b3e8df5a96794, type: 3}
+  - displayName: "\u56FE\u4E66\u9986\u5185\u90E83"
+    photo: {fileID: 2800000, guid: bc1ae583ae690904390950a9e3ab5a62, type: 3}
+  - displayName: "\u56FE\u4E66\u9986\u5185\u90E84"
+    photo: {fileID: 2800000, guid: 244b9da0935dcf848abc446d0c5cc70d, type: 3}
+  - displayName: "\u56FE\u4E66\u9986\u5185\u90E85"
+    photo: {fileID: 2800000, guid: 00458139f423d934baaccc559a08b104, type: 3}
+  - displayName: "\u4E00\u98DF\u58021\u697C"
+    photo: {fileID: 2800000, guid: b9647a17ce951c44eb2503509257a0fa, type: 3}
+  - displayName: "\u4E00\u98DF\u5802\u4E8C\u697C"
+    photo: {fileID: 2800000, guid: c41466bee762f2b4cbd958d15c5c07ef, type: 3}
+  - displayName: "\u4E00\u98DF\u5802\u4E8C\u697C1"
+    photo: {fileID: 2800000, guid: 48aae4707ca332841a10538beb4de9fc, type: 3}
+  - displayName: "\u4E00\u98DF\u5802\u4E8C\u697C2"
+    photo: {fileID: 2800000, guid: 6b65759b7d3a5e046bf49b0913e6fba6, type: 3}
+  - displayName: "\u4E00\u98DF\u58023\u697C"
+    photo: {fileID: 2800000, guid: 31cb9ce47e38a6645bc1b0a6553fc8fd, type: 3}
+  - displayName: "\u4E00\u98DF\u58023\u697C2"
+    photo: {fileID: 2800000, guid: 7e4f58ab35505bb4eb9357f86e2f2deb, type: 3}
+  - displayName: "\u5927\u5B66\u751F\u6D3B\u52A8\u5BA4"
+    photo: {fileID: 2800000, guid: 1a1a8b0e107e19c4d8f63ae99f0b4b9b, type: 3}
+  - displayName: "\u5927\u5B66\u751F\u6D3B\u52A8\u5BA42"
+    photo: {fileID: 2800000, guid: bd5725c9ab0068e41a4370e39368e873, type: 3}
+  - displayName: "\u673A\u623F"
+    photo: {fileID: 2800000, guid: 562fb851652eef9499677d2c95aeb0ef, type: 3}
+  - displayName: "\u673A\u623F2"
+    photo: {fileID: 2800000, guid: 084f7ba4923401843b74e371629546f3, type: 3}
+  - displayName: "\u5BA4\u5185\u4F53\u80B2\u9986"
+    photo: {fileID: 2800000, guid: cd77317131fcf174a92e06d5ee49d422, type: 3}
+  - displayName: "\u5BA4\u5185\u7BEE\u7403\u573A"
+    photo: {fileID: 2800000, guid: 52ccf62e74a735a41843645acc460d18, type: 3}
+  - displayName: "\u5BA4\u5185\u7BEE\u7403\u573A2"
+    photo: {fileID: 2800000, guid: 1ba0cd86207ff584ab880555469b29c8, type: 3}
+  - displayName: "\u5BA4\u5185\u7FBD\u6BDB\u7403\u573A"
+    photo: {fileID: 2800000, guid: b8a0e902b3d42d9429b80315668c1cd0, type: 3}
+  - displayName: "\u7BEE\u7403\u573A"
+    photo: {fileID: 2800000, guid: d5e05511592aaa3499535ae8a312ee46, type: 3}
+  - displayName: "\u5BA4\u5916\u4F53\u80B2\u573A \u65E9\u4E0A"
+    photo: {fileID: 2800000, guid: 5f69af98b99c01e46aba1294ee1cb62a, type: 3}
+  - displayName: "\u5BA4\u5916\u8DB3\u7403\u573A \u665A\u4E0A"
+    photo: {fileID: 2800000, guid: 391b64def9640eb4fbad119e7dc18eca, type: 3}
+  - displayName: "\u56F4\u54084 \u665A\u4E0A"
+    photo: {fileID: 2800000, guid: 03fc160d4cb2ce84e8f2a8690fc0f91c, type: 3}

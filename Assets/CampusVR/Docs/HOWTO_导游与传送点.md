@@ -2,32 +2,41 @@
 
 > 面向手工精修的组员。所有改动都在 Unity 编辑器里完成，改完 `Ctrl+S` 保存场景再 Play 验证。
 > 相关脚本：`Assets/CampusVR/Scripts/`（CampusTourGuide / CampusTourCheckpoint / CampusTourPortal）。
+>
+> **注意（已统一）**：讲解内容只有一处——`Assets/CampusVR/GuideFlow/*.asset` 里的引导流程。
+> 检查点组件现在**只负责触发与高亮**，不再有 `line`/`voiceLine` 等讲解字段；
+> 导游也不再自己巡游（走位由流程的"导游走位"动作驱动）。本文档讲检查点/传送门/全景球的操作，
+> 讲解词与流程请先看 **`HOWTO_引导流程.md`**。
 
 ---
 
 ## 一、编辑对话文本
 
-对话文本共三处来源，按需改其中任意一处即可（都在 Inspector 里，不用改代码）。
+对话文本的来源（都在 Inspector 里改，不用动代码）：
 
-### 1) 检查点导游词（最常用）
-1. 打开场景（如 `Assets/CampusVR/Scenes/Hall.unity`），在 Hierarchy 展开 **`导游检查点`** 分组
-2. 选中 `Checkpoint_01_Welcome` 之类的实例，Inspector 里改 `CampusTourCheckpoint`：
+### 1) 引导流程里的讲解词（**唯一来源，最常用**）
+1. 打开 `Assets/CampusVR/GuideFlow/`，选中场景对应流程资产（Hall_Flow / Dormitory_Flow / Classroom_Flow）
+2. 在事件列表里找到对应事件，改它的 `说台词` 动作
+3. 事件的触发条件选 `进入检查点` 时，`检查点 id` 要与场景里检查点的 `checkpointId` 一致
+   （大厅：`welcome` / `dorm` / `class` / `gallery`；宿舍：`dorm_1..3`；教室：`class_1..3`）
+
+> 详细编辑器用法见 `HOWTO_引导流程.md` 第二节。
+
+### 2) 检查点（只剩触发参数）
+选中 **`导游检查点`** 分组里的实例，`CampusTourCheckpoint` 上只有：
+
    | 字段 | 作用 |
    |---|---|
-   | `line` | **讲解词**（多行文本框，直接写中文；回车可手动断行） |
    | `radius` | 触发半径（米），建议 3–4 |
    | `resetScale` | 离开 `radius×该值` 后允许再次触发（默认 1.6） |
-   | `expressionIndex` | 触发时切换到第几张差分立绘（-1 不切换，0 起） |
-   | `advanceGuideStation` | 触发时让导游走到第几个站位（-1 不驱动） |
-   | `voiceLine` | 语音片段位（拖入 AudioClip；素材到位即生效） |
-   | `guide` | 指向场景里的 `TourGuide`（留空自动查找） |
+   | `checkpointId` | 引导流程里关联的事件 id，**必须与事件里填的一致** |
    | `ring`/`arrow` | 地面圆环与浮动箭头（默认已连好） |
 
-### 2) 导游开场白
-选中 **`导游`** 分组下的 `TourGuide` → `CampusTourGuide.defaultLine`（Play 时开场自动显示）。
+### 3) 导游开场白
+选中 **`导游`** 分组下的 `TourGuide` → `CampusTourGuide.defaultLine`（Play 时先显示，随后被流程第一句台词覆盖）。
 - `wrapChars`（默认 14）：每行最多多少字，超出自动换行；设 0 = 不自动换行
 
-### 3) 标牌 / 传送门上的文字
+### 4) 标牌 / 传送门上的文字
 - 标牌：展开 `标牌` 分组 → 选中 `Sign_XXX` → 子物体 **`Label`** → `TextMeshPro` 的 `Text Input`
 - 传送门：展开 `传送门` 分组 → 选中 `Portal_XXX` → 子物体 **`Label`** → `TextMeshPro` 的 `Text Input`
 - 字号：同一个 `TextMeshPro` 组件的 `Font Size`（世界空间文字用 30–60 即可）；
@@ -56,22 +65,36 @@
 
 | 字段 | 作用 |
 |---|---|
-| `stations` | **站位数组**（Transform）。把场景里 `导游` 分组下的空物体 `GuideStation_XX` 拖进来，按数组顺序走 |
+| `stations` | **站位/路点数组**（Transform）。把 `导游` 分组下的空物体 `GuideStation_XX` 拖进来 |
 | `moveSpeed` | 移动速度（m/s），建议 1.0–2.0 |
-| `dwellSeconds` | 到站停留秒数（`autoVisit=true` 时用于切换下一站） |
 | `turnSpeed` | 转身插值速度（6 左右比较自然） |
 | `billboard` | 是否**始终面向玩家**（true=一直正对相机；VR 下取头显相机） |
 | `portrait` / `expressions` | 立绘与差分立绘（`expressions[0]` 为默认；`SetExpression(i)` 切换） |
 
-**两种巡游方式**
-1. **自动巡游**：`autoVisit = true` → 依次走到每个站、停留 `dwellSeconds` 秒后去下一站，循环。
-2. **被讲解驱动**：`autoVisit = false`，并在检查点里设 `advanceGuideStation = 0/1/2...`
-   → 玩家走到该检查点时，导游走到对应站位（讲解与走位绑定，推荐正式演示用）。
+**走位由引导流程控制**：流程事件里加 `导游走位` 动作，填站位下标（对应 `stations` 数组）
+或直接拖一个目标 Transform；勾 `等走到位` 可以等导游站定再继续。
+导游自己不再"自动巡游"（旧版 `autoVisit/dwellSeconds` 已删除），避免和流程抢走位。
 
 **新增一个站位**：`导游` 分组 → 右键 `Create Empty` → 命名 `GuideStation_03` → 拖到站位目标位置 →
-把它拖进 `TourGuide` 的 `stations` 数组。
+把它拖进 `TourGuide` 的 `stations` 数组，然后在流程事件里选它的下标。
 
-**脚本里手动驱动**（如需事件/动画配合）：`guide.GotoStation(i)`、`guide.NextStation()`、`guide.Say("文本")`。
+**脚本里手动驱动**（如需事件/动画配合）：`guide.GotoStation(i)`、`guide.MoveTo(transform)`、`guide.Say("文本")`。
+
+### 大厅：导游跟随玩家
+
+Hall 场景的导游上额外挂了 `CampusGuideFollower`（**只有大厅加**，建模场景不加）：
+
+| 字段 | 作用 |
+|---|---|
+| `sideOffset` / `forwardOffset` | 跟随点相对玩家的右/前偏移（默认 0.9 / 1.0 米，站到玩家右前方而不是贴脸） |
+| `startDistance` | 玩家离导游超过这个距离才开始追（默认 2.6m） |
+| `stopDistance` | 追到离玩家这么近就停（默认 1.8m）；两者之间留缓冲，不会原地抖 |
+| `followSpeed` | 追的速度（默认 2.6m/s，比玩家走路略快） |
+| `pauseWhileFlowBusy` | 引导流程讲话/播视频时暂停跟随，讲完再追（默认开） |
+
+- 导游**走路时朝行进方向**，站定后自动转身面向玩家（`CampusTourGuide.UpdateFacing`），不会倒着走。
+- 想关掉跟随：把 Hall 场景导游上的 `CampusGuideFollower` 组件禁用/删除即可。
+- 建模场景没有这个组件：导游会站在 `stations` 指定位置讲解。
 
 > 朝向约定（避免又转错）：导游根物体 **+Z 背对相机**，因此 `Portrait` / `Subtitle` / 对话框保持
 > identity 旋转即为正面朝玩家；TextMesh / Sprite 的正面在 **-Z**，不要反过来。
@@ -88,8 +111,8 @@
   | `targetScene` | 目标场景名：`Model_Dormitory` / `Model_Classroom` / `Hall`（**必须与场景文件名一致**） |
   | `returnSpawn` | 进场景前记住的大厅出生点名字（回大厅时落在该点） |
   | `radius` | 触发半径（米），建议 3–4 |
-  | `requireButton` | true=需按主键（`M`/右手扳机）；false=走近即传送 |
-  | `returnWithSecondary` | 目标为 Hall 时，场景内任意位置按 `R`/右手次键也能返回 |
+  | `requireButton` | true=需按互动键（扳机 / 键盘 `T`）；false=走近即传送 |
+  | `returnWithSecondary` | 目标为 Hall 时，场景内任意位置按返回键（`B`）也能返回 |
   | `disc` | 圆盘渲染器（范围内自动高亮） |
   | `highlightColor` / `idleColor` | 高亮色 / 常态色 |
 

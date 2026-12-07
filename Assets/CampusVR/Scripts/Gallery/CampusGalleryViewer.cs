@@ -3,7 +3,7 @@ using UnityEngine;
 
 /// <summary>
 /// 全景照片浏览球（数据驱动，无运行时生成）：
-/// 玩家进入 radius 范围后按 N(或右手主键) 切换下一张；photos 在 Inspector 直接增删/排序。
+/// 玩家进入 radius 范围后扣扳机（键盘 N）切换下一张；photos 在 Inspector 直接增删/排序。
 /// 球体材质用双面 Unlit，相机在球内时能看到完整全景。
 /// </summary>
 public sealed class CampusGalleryViewer : MonoBehaviour

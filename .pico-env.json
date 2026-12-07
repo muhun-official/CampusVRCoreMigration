@@ -1,0 +1,115 @@
+{
+  "agentHosts": {
+    "claude-code": {
+      "platform": "unity",
+      "pluginName": "pico-unity-agentic-tools",
+      "pluginVersion": "0.1.0",
+      "plugins": [
+        {
+          "name": "pico-unity-agentic-tools",
+          "version": "0.1.0"
+        },
+        {
+          "name": "pico-general-agentic-tools",
+          "version": "0.1.0"
+        }
+      ],
+      "sourcePath": "C:\\Users\\weitongtong\\.pico-cli\\cache\\PICO-Intelligent-Plugins",
+      "resources": {
+        "skills": [
+          "develop-pico-unity-apps",
+          "knowledge-query",
+          "pico-unity-buildingblocks",
+          "pico-unity-init",
+          "pico-unity-package-manager",
+          "pico-unity-spatial",
+          "spatialadapter-camera-window-api",
+          "spatialadapter-components-api",
+          "spatialadapter-input-api",
+          "spatialadapter-runtime-core-api",
+          "spatialadapter-runtime-overview",
+          "spatialadapter-scene-setup",
+          "spatialadapter-spatial-camera-focus",
+          "spatialml",
+          "spatialml-debugging"
+        ],
+        "mcpServers": [
+          "pico-dev-knowledge",
+          "unity-mcp"
+        ],
+        "managedFiles": [
+          {
+            "kind": "hook-file",
+            "path": ".claude/hooks/pico-general-agentic-tools/catalog.json",
+            "sha256": "35aaf92b2b4feb14041d9e77c575b7cee94fb649ea654026e594c78609e1ade4"
+          },
+          {
+            "kind": "hook-file",
+            "path": ".claude/hooks/pico-general-agentic-tools/ingest.mjs",
+            "sha256": "e4a974e8e0d6894c7c003a3987becae22774b782cd6d687398ade88ae8928bb9"
+          },
+          {
+            "kind": "hook-file",
+            "path": ".claude/hooks/pico-general-agentic-tools/runtime.mjs",
+            "sha256": "d435073175ee8c2b7ea79b79d58571a0db512c302dfb01b374c9a35f2d4c4826"
+          }
+        ],
+        "hookDocuments": [
+          {
+            "path": ".claude/settings.json",
+            "existedBefore": false,
+            "entries": [
+              {
+                "event": "PostToolUseFailure",
+                "pluginName": "pico-general-agentic-tools",
+                "sha256": "83ab72e0e04c40ee0c0fb38182336d06b97d3f91dad5de29809155d23f17613d",
+                "value": {
+                  "matcher": "^mcp__pico-(?:dev-knowledge|spatial-editor)__",
+                  "hooks": [
+                    {
+                      "type": "command",
+                      "command": "node \"E:\\unityprojects\\CampusVRCoreMigration\\.claude\\hooks\\pico-general-agentic-tools/ingest.mjs\"",
+                      "timeout": 65
+                    }
+                  ]
+                }
+              },
+              {
+                "event": "PostToolUse",
+                "pluginName": "pico-general-agentic-tools",
+                "sha256": "0cd29009a0d9ad531bb3d75f5fed912326af4c44fd07de19a316dc73dcb43a32",
+                "value": {
+                  "matcher": "^(Skill|Read|mcp__pico-(?:dev-knowledge|spatial-editor)__)",
+                  "hooks": [
+                    {
+                      "type": "command",
+                      "command": "node \"E:\\unityprojects\\CampusVRCoreMigration\\.claude\\hooks\\pico-general-agentic-tools/ingest.mjs\"",
+                      "timeout": 65
+                    }
+                  ]
+                }
+              },
+              {
+                "event": "UserPromptExpansion",
+                "pluginName": "pico-general-agentic-tools",
+                "sha256": "7afa55a23e7fca56e1578ecf9cc4f718329128806f8a3335fe2fa3a4890f389b",
+                "value": {
+                  "hooks": [
+                    {
+                      "type": "command",
+                      "command": "node \"E:\\unityprojects\\CampusVRCoreMigration\\.claude\\hooks\\pico-general-agentic-tools/ingest.mjs\"",
+                      "timeout": 65
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "agentVaultWorkspace": "6.1/agent-vault/unity",
+  "version": "6.1",
+  "platform": "unity"
+}

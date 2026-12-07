@@ -15,14 +15,18 @@ Assets/
 │   │   ├── Architecture/         # 模块化建筑：Materials / Prefabs / Textures / Meshes
 │   │   ├── Models/               # 宿舍/教室 FBX（1:1 导入，无旋转偏移）
 │   │   ├── Panoramas/            # 全景照片 Pano_Campus_01..36 / Pano_Classroom
-│   │   └── Sprites/              # 导游立绘等 2D 资源
-│   ├── Docs/                     # 本手册、HOWTO
+│   │   ├── Sprites/              # 导游立绘等 2D 资源
+│   │   └── Videos/               # 引导员讲解视频 0..4.mp4（二进制不入库）
+│   ├── Docs/                     # 本手册、HOWTO_导游与传送点、HOWTO_引导流程
 │   ├── Fonts/                    # TMP 字体资产 + 普惠体 TTF
-│   ├── Prefabs/TourGuide/        # 导游立绘 / 检查点 / 传送门 预制体
+│   ├── GuideFlow/                # 引导流程资产：Hall_Flow / Dormitory_Flow / Classroom_Flow + 视频库
+│   ├── Prefabs/TourGuide/        # 导游立绘（含视频屏）/ 检查点 / 传送门 预制体
 │   ├── Resources/Core/           # 仅运行时动态装载：XR Origin 变体 + XR 模拟器
 │   ├── Scenes/                   # Hall / Model_Dormitory / Model_Classroom（Dev/ 为试跑场景）
+│   ├── Editor/                   # 引导流程编辑面板 + 一键装配菜单
 │   └── Scripts/
 │       ├── Core/                 # CampusVRCoreBootstrap（引导器 / 输入 / 桌面兜底）
+│       ├── GuideFlow/            # 引导事件系统 + 视频播放
 │       ├── Tour/                 # 导游、检查点、传送门
 │       ├── Gallery/              # 照片浏览球
 │       └── UI/                   # 面板自适应、全景锁定
@@ -51,10 +55,24 @@ Assets/
 
 ## 4. 导游系统速查
 
-> 详细操作流程（改对话文本 / 调导游走位 / 新增传送点）见 **`HOWTO_导游与传送点.md`**。
+> 详细操作流程（改对话文本 / 调导游走位 / 新增传送点）见 **`HOWTO_导游与传送点.md`**；
+> 引导流程（事件系统）与导游视频见 **`HOWTO_引导流程.md`**。
 
-- `Guide_Presenter`：`Portrait`(SpriteRenderer)/`Subtitle`(TextMesh)/`voice`+`voiceLines`(语音位)/
-  `stations`(Transform[]，站间自动移动)/`expressions`(差分立绘，`SetExpression` 切换)。
+- **引导流程（GuideFlow）**：三个主场景的 `引导流程/GuideFlow` 物体上挂 `GuideFlowDirector`，
+  指向 `Assets/CampusVR/GuideFlow/*.asset`。事件 = 触发条件 + 动作列表（说台词/播视频/走位/显隐/
+  设标记/切立绘/结束导览），选中资产即可在 Inspector 编辑；关键台词与视频 id 都在流程资产里改。
+  换场景统一走传送门，流程只监听"使用传送门"。菜单 `Tools > CampusVR > 引导流程` 可重建/装配/校验。
+- `GuideVideoPresenter`（挂 `Guide_Presenter` 根）：把视频播到导游身旁的 `GuideVideoScreen` 面板，
+  播放时收起立绘、播完恢复；视频按 id 从 `GuideVideoLibrary` 取（`Art/Videos/0.mp4` 已启用，
+  1–4 为预留素材，等对应场景做好再启用）。
+- `CampusGuideFollower`（只挂在 **Hall** 场景的导游上）：导游跟着玩家走，站到玩家右前方约 1.5m；
+  玩家走远超过 `startDistance`(2.6m) 才追、追到 `stopDistance`(1.8m) 以内停下；
+  引导流程讲话/播视频期间暂停跟随（`pauseWhileFlowBusy`），讲完继续跟。
+  走路时朝行进方向、停下转身面向玩家；建模场景没有这个组件，导游按 `stations` 站位讲解。
+
+- `Guide_Presenter`：`Portrait`(SpriteRenderer)/`Subtitle`(TextMesh)/`voice`(语音播放器)/
+  `stations`(Transform[]，流程走位用的路点)/`expressions`(差分立绘，`SetExpression` 切换)。
+  讲解内容不在这里，全部在 `GuideFlow/*.asset` 的流程事件里。
   - **朝向**：`billboard=true` 时导游根物体在 `LateUpdate` 里朝向玩家（取 `CampusVRCoreBootstrap.Viewer`，
     即 VR 头显相机），且约定“根物体 +Z 背对相机”，因此 `Portrait`/`Subtitle` 及其子物体保持
     identity 旋转即可正面朝相机。注意 TextMesh/Sprite 正面在 -Z，别反向。
@@ -67,10 +85,11 @@ Assets/
   - **面板绘制约定**（避免镜像/被挡）：面板与文字的正面都在 **-Z**，三者 Z 顺序为
     文字 `z=0` → 白底 `z=+0.015` → 描边 `z=+0.03`（+Z 为背离玩家方向）。
   - **自动换行**：`wrapChars`（默认 14）按字符数折行，长导游词不会拉成超宽一条；0=不折行。
-- `Checkpoint_Guide`：`radius` 触发半径、`line` 导游词、`voiceLine`(语音位)、`expressionIndex`、
-  `advanceGuideStation`(触发后导游走到第几站)、`ring`/`arrow`(高亮件)。加检查点=复制一份改文案/位置。
+- `Checkpoint_Guide`：**纯触发区**——只有 `radius`、`resetScale`、`checkpointId`、`ring`/`arrow`(高亮件)。
+  讲解词/表情/走位都在流程资产里（`进入检查点` 事件），加检查点 = 复制一份、填 id、回流程加事件。
 - `Portal_ToScene`：`targetScene`(Model_Dormitory/Model_Classroom/Hall)、`returnSpawn`、
   `radius`、`requireButton`、`returnWithSecondary=true` 时目标 Hall 可在场景内任意处按 R/次键返回。
+  **换场景只有这一条路**（流程里不再有"切换场景"动作）。
 - `GallerySphere`（照片浏览球）：选中后在 Inspector 的 `photos` 里直接拖纹理排序；`radius`、可选 `caption`。
   - **全景观看锁定**：球上挂了 `CampusPanoramaLock`——玩家在球内（`radius` 默认 4.6m）按 **M/右手主键**
     后，视角被锁定到**球心**（`centerPoint` 留空即球心），得到完整 360° 全景；
@@ -87,6 +106,10 @@ Assets/
 ## 6. 验收清单（交作业前逐项打勾）
 
 - [ ] 打开 `Hall.unity` → Play：出生在入口、导游出现并面向你、标题/操作可读
+- [ ] 大厅引导：导游自我介绍 → 依次走近大厅/宿舍/教室/照片墙检查点，字幕按流程出现
+- [ ] 教室场景：进门讲解后，导游身旁视频屏播放 `0.mp4`，播完立绘恢复
+- [ ] 教室视频播完按 B 回大厅：触发"教室参观后的收尾"（跨场景标记接力），流程结束
+- [ ] 流程结束后再走进检查点：检查点恢复自由讲解模式
 - [ ] 走近宿舍全景球旁蓝色传送门按 M → 进入宿舍建模场景，导游词触发
 - [ ] 建模场景绕行查看模型 → 按 R 或踩北侧传送门回到大厅（落在宿舍展区前）
 - [ ] 教室同链路往返正常
@@ -100,7 +123,10 @@ Assets/
   （模块地面 + 宿舍 FBX 缩放至 14m + 导游/检查点×3 + 返回传送门 + PlayerSpawn）。
 - 教室/宿舍 FBX 均按导入姿态摆放（1:1 无旋转偏移，自动适配最长边 14–15m）；
   若视觉上需要修正，在场景里旋转/缩放模型即可，无需改脚本。
-- 导游语音素材暂缺：把音频拖进 `Guide_Presenter` 的 `voiceLines` 与检查点 `voiceLine` 即可，无需改脚本。
+- 导游语音素材暂缺：流程事件里加 `播语音` 动作（或直接调用 `guide.PlayClip(clip)`），无需改脚本。
+- 引导员视频：`Art/Videos/0.mp4`（主教学楼/教室）已接入教室流程；1–4（食堂/计算机机房/篮球场/
+  室内羽毛球场）对应的场景还没做，视频库里标了 `reservedForLater`，场景做好后取消勾选并在流程里
+  加一个"播视频"动作即可。
 - 中文字体（TMP 方案，与模板 SampleScene 一致）：所有文本使用 **TextMeshPro** 组件 +
   字体资产 **`Assets/CampusVR/Fonts/AlibabaPuHuiTi SDF.asset`**（由 `AlibabaPuHuiTi-3-65-Medium.ttf` 生成）。
   - 生成方式（必须用官方流程，脚本生成的资产 material 会丢）：`Window > TextMeshPro > Font Asset Creator`

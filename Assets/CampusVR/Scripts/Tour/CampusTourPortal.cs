@@ -1,10 +1,14 @@
 using UnityEngine;
 
 /// <summary>
-/// 校园导览"传送门"：走近后按主键(M/右手主键)进入目标场景。
-/// - 目标为 Model_* 时调用 CampusVRCoreBootstrap.EnterModel（记录返回出生点）。
-/// - 目标为 Hall 时调用 ReturnToHall（回到进场景前记录的大厅出生点）。
+/// 校园导览"传送门"：走近后按主键(A 键 / 键盘 M)进入目标场景。
+/// - 目标为 Model_* 时经 <see cref="CampusSceneRouter"/> 进入（记录返回出生点）。
+/// - 目标为 Hall 时回大厅（落在进场景前记录的大厅出生点）。
 /// - disc 为可选的传送门圆盘外观，玩家在范围内会变色提示。
+///
+/// 改造后：实际切场景统一由 <see cref="CampusSceneRouter"/> 执行（大厅地图台走同一条路），
+/// 本类只负责"靠近判定 + 提示 + 触发"。<see cref="Used"/> 事件保留给需要旧接口的代码，
+/// 引导流程现在监听的是 <c>CampusSceneRouter.Used</c>，所以地图选楼也能触发"使用传送门"条件。
 /// </summary>
 public sealed class CampusTourPortal : MonoBehaviour
 {
@@ -30,6 +34,9 @@ public sealed class CampusTourPortal : MonoBehaviour
 
     private bool locked;
 
+    /// <summary>传送门被使用时广播（引导流程导演订阅；参数是即将离开时所在的传送门）。</summary>
+    public static event System.Action<CampusTourPortal> Used;
+
     private void Update()
     {
         Transform viewer = CampusVRCoreBootstrap.Viewer;
@@ -47,19 +54,21 @@ public sealed class CampusTourPortal : MonoBehaviour
         if (close && (!requireButton || CampusInput.PrimaryPressed()))
         {
             locked = true; // 防重复触发
-            if (string.Equals(targetScene, "Hall", System.StringComparison.OrdinalIgnoreCase))
-                CampusVRCoreBootstrap.ReturnToHall();
+            if (Used != null) Used(this);
+            if (CampusSceneRouter.IsHall(targetScene))
+                CampusSceneRouter.ReturnToHall();
             else
-                CampusVRCoreBootstrap.EnterModel(targetScene, returnSpawn);
+                CampusSceneRouter.Enter(targetScene, returnSpawn);
             return;
         }
 
         // 返回大厅类的传送门：允许 R/次键 在场景内任意位置快捷返回
-        bool isHallTarget = string.Equals(targetScene, "Hall", System.StringComparison.OrdinalIgnoreCase);
+        bool isHallTarget = CampusSceneRouter.IsHall(targetScene);
         if (!locked && returnWithSecondary && isHallTarget && CampusInput.ReturnPressed())
         {
             locked = true;
-            CampusVRCoreBootstrap.ReturnToHall();
+            if (Used != null) Used(this);
+            CampusSceneRouter.ReturnToHall();
         }
     }
 

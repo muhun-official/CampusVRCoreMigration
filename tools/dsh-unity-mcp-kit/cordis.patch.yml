@@ -1,0 +1,15 @@
+# dsh-unity-mcp-kit — profile-wide Unity MCP awareness.
+#
+# This bundle installs ONE Host plugin. The plugin contributes a short, stable
+# system-prompt section so every new session already knows:
+#   - which two Unity MCP backends exist on this machine,
+#   - their tool prefixes and endpoints,
+#   - the exact health-check command to run before touching Unity,
+#   - that it must never ask the user to re-paste project/MCP instructions.
+#
+# It deliberately does NOT open MCP connections. The MCP rows live in each
+# profile (web / desktop) because their endpoints and server names differ per
+# machine; see README.md for the two rows and how to verify them.
+- insert:
+    - id: unity-mcp-kit
+      name: dsh-unity-mcp-kit
